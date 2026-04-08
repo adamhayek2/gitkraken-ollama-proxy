@@ -1,0 +1,18 @@
+{
+  "name": "gitkraken-ollama-proxy",
+  "version": "1.0.0",
+  "description": "Proxy between GitKraken and Ollama that post-processes LLM commit suggestions",
+  "main": "dist/proxy.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/proxy.js",
+    "dev": "ts-node proxy.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "ts-node": "^10.9.0"
+  }
+}
