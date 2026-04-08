@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import http from 'http';
 
 // ── Types ───────────────────────────────────────────────────────────────────
@@ -41,6 +42,11 @@ interface OllamaRequest {
 }
 
 type HunkFileMap = Record<number, string>;
+
+// ── Config ──────────────────────────────────────────────────────────────────
+
+const OLLAMA_PORT: number = parseInt(process.env['OLLAMA_PORT'] ?? '11434', 10);
+const PROXY_PORT: number = parseInt(process.env['PROXY_PORT'] ?? '11435', 10);
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -162,10 +168,10 @@ const server = http.createServer(
 
       const options: http.RequestOptions = {
         hostname: 'localhost',
-        port: 11434,
+        port: OLLAMA_PORT,
         path: req.url ?? '/',
         method: req.method ?? 'GET',
-        headers: { ...req.headers, host: 'localhost:11434' },
+        headers: { ...req.headers, host: `localhost:${OLLAMA_PORT}` },
       };
 
       const proxy = http.request(options, (ollamaRes: http.IncomingMessage) => {
@@ -246,7 +252,8 @@ const server = http.createServer(
   },
 );
 
-server.listen(11435, () => {
-  console.log('Proxy running on http://localhost:11435');
-  console.log('Point GitKraken to: http://localhost:11435/v1\n');
+server.listen(PROXY_PORT, () => {
+  console.log(`Proxy running on http://localhost:${PROXY_PORT}`);
+  console.log(`Forwarding to Ollama on http://localhost:${OLLAMA_PORT}`);
+  console.log(`Point GitKraken to: http://localhost:${PROXY_PORT}/v1\n`);
 });
