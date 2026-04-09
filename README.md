@@ -74,7 +74,10 @@ Then edit `.env` to your liking:
 ```env
 OLLAMA_PORT=11434
 PROXY_PORT=11435
+REQUEST_TIMEOUT=55000
 ```
+
+`REQUEST_TIMEOUT` is the maximum time (in milliseconds) the proxy will wait for Ollama to respond before aborting the request. Defaults to `55000` (55 seconds), which sits safely under GitKraken's 1-minute timeout. If a request exceeds this limit, the proxy kills the connection to Ollama so it stops generating and frees up resources.
 
 ### 5. Configure GitKraken
 
