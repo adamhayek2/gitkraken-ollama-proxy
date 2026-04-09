@@ -39,6 +39,8 @@ Pick a model your machine can handle. I settled on `qwen2.5:14b` which takes rou
 ollama pull qwen2.5:14b
 ```
 
+> **Note:** GitKraken has a **1-minute timeout** on AI requests. Make sure the model you choose can generate responses well within that window on your hardware — if the model is too large or slow, GitKraken will time out before getting a response.
+
 ### 3. Start Ollama
 
 ```bash
