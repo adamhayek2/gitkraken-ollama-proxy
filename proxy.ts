@@ -47,6 +47,7 @@ type HunkFileMap = Record<number, string>;
 
 const OLLAMA_PORT: number = parseInt(process.env['OLLAMA_PORT'] ?? '11434', 10);
 const PROXY_PORT: number = parseInt(process.env['PROXY_PORT'] ?? '11435', 10);
+const REQUEST_TIMEOUT: number = parseInt(process.env['REQUEST_TIMEOUT'] ?? '55000', 10);
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -245,7 +246,23 @@ const server = http.createServer(
         });
       });
 
-      proxy.on('error', (err: Error) => console.error('Proxy error:', err));
+      proxy.setTimeout(REQUEST_TIMEOUT, () => {
+        console.log(`\n⚠️  Request to Ollama timed out after ${REQUEST_TIMEOUT}ms — aborting`);
+        proxy.destroy();
+        if (!res.headersSent) {
+          res.writeHead(504, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Ollama request timed out' }));
+        }
+      });
+
+      proxy.on('error', (err: Error) => {
+        console.error('Proxy error:', err);
+        if (!res.headersSent) {
+          res.writeHead(502, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Proxy error communicating with Ollama' }));
+        }
+      });
+
       proxy.write(body);
       proxy.end();
     });
